@@ -71,7 +71,11 @@ final class ForcePasswordResetTest extends TestCase
 
     public function testForceResetFilterAllowsUserWithoutEmailPasswordIdentity(): void
     {
-        $user = fake(UserModel::class);
+        $users = model(UserModel::class);
+        $users->insert(['username' => 'resetless-user', 'active' => true]);
+
+        $user = $users->findById($users->getInsertID());
+        $this->assertNotNull($user);
 
         $result = $this->actingAs($user)->get('profile');
 
