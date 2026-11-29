@@ -370,7 +370,8 @@ class Session implements AuthenticatorInterface
         $passwords = service('passwords');
 
         if ($user === null || $passwordHash === null) {
-            // Keep the cost of password verification when there is no stored hash.
+            // Verify against a fixed hash to keep the cost of password verification
+            // for unknown identifiers and accounts without a stored password hash.
             // The result is never accepted.
             $passwords->verify($givenPassword, config('Auth')->dummyPasswordHash);
 
