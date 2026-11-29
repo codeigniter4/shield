@@ -377,6 +377,32 @@ final class SessionAuthenticatorTest extends DatabaseTestCase
         ]);
     }
 
+    public function testAttemptUsernameWithoutPasswordHash(): void
+    {
+        $config              = config('Auth');
+        $config->validFields = ['email', 'username'];
+        Factories::injectMock('config', 'Auth', $config);
+
+        $user = fake(UserModel::class, ['username' => 'directory-user']);
+        $this->assertNull($user->getPasswordHash());
+
+        $passwords = $this->createMock(Passwords::class);
+        $passwords->expects($this->once())
+            ->method('verify')
+            ->with('secret', $config->dummyPasswordHash)
+            ->willReturn(true);
+        Services::injectMock('passwords', $passwords);
+
+        $result = $this->auth->attempt([
+            'username' => $user->username,
+            'password' => 'secret',
+        ]);
+
+        $this->assertFalse($result->isOK());
+        $this->assertSame(lang('Auth.badAttempt'), $result->reason());
+        $this->assertFalse($this->auth->loggedIn());
+    }
+
     public function testAttemptSuccess(): void
     {
         $this->user->createEmailIdentity([
