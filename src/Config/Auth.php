@@ -380,9 +380,9 @@ class Auth extends BaseConfig
     public int $hashCost = 12;
 
     /**
-     * Hash used when a login identifier does not match an account. It must use
-     * the same password algorithm and cost as real accounts so that failed
-     * logins take comparable time. Override this when changing hash settings.
+     * Hash used when a login identifier has no matching account or the account
+     * has no password hash. Use the same algorithm and cost as for real passwords
+     * so failed logins take comparable time. Override this when changing hash settings.
      * Run `php spark shield:generate-dummy-hash` to generate a matching hash.
      * The corresponding plaintext password is never accepted.
      */
