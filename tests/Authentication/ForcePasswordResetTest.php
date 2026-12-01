@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Shield\Tests\Authentication;
 
+use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Models\UserIdentityModel;
 use CodeIgniter\Shield\Models\UserModel;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
@@ -71,11 +72,8 @@ final class ForcePasswordResetTest extends TestCase
 
     public function testForceResetFilterAllowsUserWithoutEmailPasswordIdentity(): void
     {
-        $users = model(UserModel::class);
-        $users->insert(['username' => 'resetless-user', 'active' => true]);
-
-        $user = $users->findById($users->getInsertID());
-        $this->assertNotNull($user);
+        /** @var User $user */
+        $user = fake(UserModel::class);
 
         $result = $this->actingAs($user)->get('profile');
 
