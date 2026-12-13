@@ -363,14 +363,16 @@ class Session implements AuthenticatorInterface
         unset($credentials['password']);
 
         // Find the existing user
-        $user = $this->provider->findByCredentials($credentials);
+        $user         = $this->provider->findByCredentials($credentials);
+        $passwordHash = $user?->password_hash;
 
         /** @var Passwords $passwords */
         $passwords = service('passwords');
 
-        if ($user === null) {
-            // Verify against a fixed hash so an unknown identifier still does
-            // the expensive password check. The result is never accepted.
+        if ($user === null || $passwordHash === null) {
+            // Verify against a fixed hash to keep the cost of password verification
+            // for unknown identifiers and accounts without a stored password hash.
+            // The result is never accepted.
             $passwords->verify($givenPassword, config('Auth')->dummyPasswordHash);
 
             return new Result([
@@ -380,7 +382,7 @@ class Session implements AuthenticatorInterface
         }
 
         // Now, try matching the passwords.
-        if (! $passwords->verify($givenPassword, $user->password_hash)) {
+        if (! $passwords->verify($givenPassword, $passwordHash)) {
             return new Result([
                 'success' => false,
                 'reason'  => lang('Auth.badAttempt'),
@@ -391,7 +393,7 @@ class Session implements AuthenticatorInterface
         // This would be due to the hash algorithm or hash
         // cost changing since the last time that a user
         // logged in.
-        if ($passwords->needsRehash($user->password_hash)) {
+        if ($passwords->needsRehash($passwordHash)) {
             $user->password_hash = $passwords->hash($givenPassword);
             $this->provider->save($user);
         }

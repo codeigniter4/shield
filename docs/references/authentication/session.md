@@ -66,6 +66,12 @@ if (! $validCreds->isOK()) {
 
 The Result instance returned contains the valid user as `extraInfo()`.
 
+When a credential lookup finds an account without a local password hash, both
+`check()` and `attempt()` return an unsuccessful result with the `Auth.badAttempt`
+message. Shield verifies the submitted password against the
+[configured dummy hash](../../guides/strengthen_password.md#update-the-dummy-password-hash)
+before returning the result.
+
 ### loggedIn()
 
 You can determine if a user is currently logged in with the aptly titled method, `loggedIn()`.
