@@ -82,8 +82,7 @@ class Group extends Entity
     {
         $this->populatePermissions();
 
-        return $this->permissions !== null
-            && $this->permissions !== []
+        return $this->permissions !== []
             && PermissionMatcher::matches($permission, $this->permissions);
     }
 
