@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Shield\Tests\Authentication;
 
+use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Models\UserIdentityModel;
 use CodeIgniter\Shield\Models\UserModel;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
@@ -60,6 +61,24 @@ final class ForcePasswordResetTest extends TestCase
         $identity->update();
 
         $this->assertTrue($user->requiresPasswordReset());
+    }
+
+    public function testUserWithoutEmailPasswordIdentityDoesNotRequirePasswordReset(): void
+    {
+        $user = fake(UserModel::class);
+
+        $this->assertFalse($user->requiresPasswordReset());
+    }
+
+    public function testForceResetFilterAllowsUserWithoutEmailPasswordIdentity(): void
+    {
+        /** @var User $user */
+        $user = fake(UserModel::class);
+
+        $result = $this->actingAs($user)->get('profile');
+
+        $result->assertStatus(200);
+        $result->assertSee('Profile');
     }
 
     public function testForcePasswordResetOnUser(): void
